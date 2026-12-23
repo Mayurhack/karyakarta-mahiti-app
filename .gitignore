@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment & Secrets (NEVER commit these!)
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+client/.env
+client/.env.*
+!client/.env.example
+server/serviceAccountKey.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+
+# Local demo data & build output
+server/data/demo-db.json
+client/dist/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
