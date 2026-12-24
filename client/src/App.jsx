@@ -488,6 +488,38 @@ export default function App() {
     URL.revokeObjectURL(url);
   };
 
+  const exportExcel = async () => {
+    const XLSX = await import('xlsx');
+    const headers = columns.map((col) =>
+      lang === 'en' ? col.labelEn || col.labelGu : col.labelGu
+    );
+    const rows = filteredMembers.map((m) =>
+      columns.map((col) => {
+        const val = col.isBuiltin ? m[col.id] : m.customFields?.[col.id];
+        if (Array.isArray(val)) return val.join(', ');
+        if (col.id === 'vargShikshit') return getOptionLabel(val, lang, 'varg');
+        if (col.id === 'ganvesh') return getOptionLabel(val, lang, 'ganvesh');
+        if (col.id === 'bloodGroup') return getOptionLabel(val, lang, 'blood');
+        if (col.type === 'date' && val) return formatGujaratiDate(String(val));
+        return val ?? '';
+      })
+    );
+    const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+    worksheet['!cols'] = headers.map((header, index) => {
+      const contentWidth = rows.reduce(
+        (width, row) => Math.max(width, String(row[index] ?? '').length),
+        String(header ?? '').length
+      );
+      return { wch: Math.min(36, Math.max(12, contentWidth + 2)) };
+    });
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, 'Karyakarta');
+    XLSX.writeFile(
+      workbook,
+      `karyakarta-mahiti-${new Date().toISOString().slice(0, 10)}.xlsx`
+    );
+  };
+
   if (health.loading || authLoading) {
     return (
       <div className="login-page">
@@ -662,6 +694,15 @@ export default function App() {
                   >
                     <Download size={15} />
                     {t('exportCsv')}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    onClick={exportExcel}
+                    disabled={!filteredMembers.length}
+                  >
+                    <Download size={15} />
+                    {t('exportExcel')}
                   </button>
                   <button
                     type="button"
