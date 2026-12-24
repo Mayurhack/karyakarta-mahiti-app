@@ -12,8 +12,6 @@ import {
   Download,
   ShieldCheck,
   User as UserIcon,
-  CheckCircle2,
-  Award,
   MapPin,
   Settings,
   Database,
@@ -612,32 +610,6 @@ export default function App() {
                 </div>
                 <div className="stat-icon">
                   <Users size={22} />
-                </div>
-              </div>
-
-              <div className="stat-card">
-                <div>
-                  <p className="stat-label">{t('statPurnaGanvesh')}</p>
-                  <p className="stat-value">{stats.purnaGanvesh}</p>
-                </div>
-                <div
-                  className="stat-icon"
-                  style={{ background: 'var(--success-soft)', color: 'var(--success)' }}
-                >
-                  <CheckCircle2 size={22} />
-                </div>
-              </div>
-
-              <div className="stat-card">
-                <div>
-                  <p className="stat-label">{t('statVargShikshit')}</p>
-                  <p className="stat-value">{stats.shikshit}</p>
-                </div>
-                <div
-                  className="stat-icon"
-                  style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-                >
-                  <Award size={22} />
                 </div>
               </div>
 
