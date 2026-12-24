@@ -525,7 +525,7 @@ export default function App() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <div className="brand-mark">{lang === 'en' ? 'K' : 'કા'}</div>
+            <div className="brand-mark">ॐ</div>
             <div>
               <h1 className="brand-title">स्वयंसेवक</h1>
               <p className="brand-subtitle">अकोटा भाग</p>
