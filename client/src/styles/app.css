@@ -5,15 +5,15 @@
   --border: #e7dfd3;
   --text: #1f242d;
   --text-muted: #5e6673;
-  --primary: #c2410c;
-  --primary-hover: #9a3412;
-  --primary-soft: #fff1e6;
+  --primary: #dc2626;
+  --primary-hover: #b91c1c;
+  --primary-soft: #fee2e2;
   --accent: #0f766e;
   --accent-soft: #e6f6f4;
   --danger: #b91c1c;
   --danger-soft: #fee2e2;
-  --warning: #b45309;
-  --warning-soft: #fef3c7;
+  --warning: #b91c1c;
+  --warning-soft: #fee2e2;
   --success: #15803d;
   --success-soft: #dcfce7;
   --shadow-sm: 0 1px 3px rgba(24, 24, 27, 0.06);
@@ -76,13 +76,13 @@ textarea {
   width: 42px;
   height: 42px;
   border-radius: 10px;
-  background: linear-gradient(135deg, #ea580c, #c2410c);
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
   color: #fff;
   display: grid;
   place-items: center;
   font-weight: 700;
   font-size: 20px;
-  box-shadow: 0 4px 10px rgba(194, 65, 12, 0.25);
+  box-shadow: 0 4px 10px rgba(185, 28, 28, 0.25);
 }
 
 .brand-title {
@@ -154,9 +154,9 @@ textarea {
 }
 
 .demo-banner {
-  background: #fffbeb;
-  border-bottom: 1px solid #fde68a;
-  color: #92400e;
+  background: #fef2f2;
+  border-bottom: 1px solid #fecaca;
+  color: #991b1b;
   padding: 8px 20px;
   font-size: 0.85rem;
   text-align: center;
@@ -266,7 +266,7 @@ textarea {
 .select:focus,
 .textarea:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(194, 65, 12, 0.12);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
 }
 
 .input-error {
@@ -485,7 +485,7 @@ textarea {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: radial-gradient(circle at top right, #ffedd5 0%, var(--bg) 52%);
+  background: radial-gradient(circle at top right, #fee2e2 0%, var(--bg) 52%);
 }
 
 .login-card {
@@ -508,7 +508,7 @@ textarea {
   height: 56px;
   margin: 0 auto 12px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #ea580c, #c2410c);
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
   color: #fff;
   display: grid;
   place-items: center;
@@ -520,10 +520,10 @@ textarea {
   margin-top: 18px;
   padding: 12px 14px;
   border-radius: 10px;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
   font-size: 0.82rem;
-  color: #78350f;
+  color: #991b1b;
 }
 
 .demo-btn-row {
@@ -555,7 +555,7 @@ textarea {
 .tab-btn.active {
   background: var(--primary-soft);
   color: var(--primary);
-  border-color: #fdba74;
+  border-color: #fca5a5;
 }
 
 .lang-toggle {
