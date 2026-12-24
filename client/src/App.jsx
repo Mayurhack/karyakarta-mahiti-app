@@ -691,19 +691,17 @@ export default function App() {
                     <Download size={15} />
                     {t('exportCsv')}
                   </button>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() => {
-                        setEditingMember(null);
-                        setFormOpen(true);
-                      }}
-                    >
-                      <Plus size={16} />
-                      {t('addMemberBtn')}
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={() => {
+                      setEditingMember(null);
+                      setFormOpen(true);
+                    }}
+                  >
+                    <Plus size={16} />
+                    {t('addMemberBtn')}
+                  </button>
                 </div>
               </div>
 

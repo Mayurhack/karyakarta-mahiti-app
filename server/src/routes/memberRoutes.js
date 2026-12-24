@@ -76,8 +76,8 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Admin ONLY: Add new member
-router.post('/', requireAdmin, async (req, res) => {
+// Admin & Normal User: Add new member
+router.post('/', async (req, res) => {
   try {
     const customColumns = await getCustomColumns(req);
     const { valid, errors, data } = validateAndNormalizeMember(req.body, customColumns);
