@@ -93,8 +93,9 @@ export default function LoginForm({
                   top: '50%',
                   transform: 'translateY(-50%)',
                   border: 'none',
-                  background: 'transparent',
-                  color: 'var(--text-muted)',
+                  background: 'var(--primary)',
+                  color: '#fff',
+                  borderRadius: 6,
                   cursor: 'pointer',
                   padding: 4
                 }}
