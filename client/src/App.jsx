@@ -528,9 +528,7 @@ export default function App() {
             <div className="brand-mark">{lang === 'en' ? 'K' : 'કા'}</div>
             <div>
               <h1 className="brand-title">स्वयंसेवक</h1>
-              <p className="brand-subtitle">
-                {health.demoMode ? t('dbDemo') : t('dbFirebase')}
-              </p>
+              <p className="brand-subtitle">अकोटा भाग</p>
             </div>
           </div>
 
