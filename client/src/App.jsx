@@ -371,6 +371,12 @@ export default function App() {
     }
   };
 
+  const handleResetUserPassword = async (uid, password) => {
+    const activeToken = await getFreshToken();
+    await api.resetUserPassword(activeToken, uid, password);
+    showNotice('success', t('noticePasswordUpdated'));
+  };
+
   const handleCreateColumn = async (payload) => {
     const activeToken = await getFreshToken();
     const res = await api.createColumn(activeToken, payload);
@@ -590,6 +596,7 @@ export default function App() {
             currentUserId={user.uid}
             onCreateUser={handleCreateUser}
             onToggleRole={handleToggleRole}
+            onResetUserPassword={handleResetUserPassword}
             loading={usersLoading}
             columns={columns}
             onCreateColumn={handleCreateColumn}

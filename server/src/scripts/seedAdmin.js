@@ -12,9 +12,10 @@ if (!configured || !isFirebaseConfigured()) {
   process.exit(1);
 }
 
-const email = process.argv[2];
-const password = process.argv[3];
-const role = process.argv[4] === 'user' ? 'user' : 'admin';
+const email = process.env.SEED_ADMIN_EMAIL?.trim() || process.argv[2];
+const password = process.env.SEED_ADMIN_PASSWORD || process.argv[3];
+const roleValue = process.env.SEED_ADMIN_ROLE || process.argv[4];
+const role = roleValue === 'user' ? 'user' : 'admin';
 const name = process.argv[5] || (role === 'admin' ? 'મુખ્ય એડમિન' : 'સામાન્ય યુઝર');
 
 if (!email || !password) {
@@ -38,6 +39,8 @@ async function run() {
     });
     console.log(`Created user ${email} (${userRecord.uid}).`);
   }
+
+  await auth.updateUser(userRecord.uid, { password, displayName: name });
 
   await auth.setCustomUserClaims(userRecord.uid, {
     role,

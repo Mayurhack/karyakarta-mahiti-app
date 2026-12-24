@@ -44,6 +44,8 @@ export const api = {
     request('/api/users', { method: 'POST', token, body: payload }),
   updateUserRole: (token, uid, role) =>
     request(`/api/users/${uid}`, { method: 'PATCH', token, body: { role } }),
+  resetUserPassword: (token, uid, password) =>
+    request(`/api/users/${uid}/password`, { method: 'PATCH', token, body: { password } }),
   listColumns: (token) => request('/api/columns', { token }),
   createColumn: (token, payload) =>
     request('/api/columns', { method: 'POST', token, body: payload }),

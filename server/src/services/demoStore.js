@@ -226,6 +226,16 @@ export function updateDemoUserRole(uid, role) {
   return safe;
 }
 
+export function updateDemoUserPassword(uid, password) {
+  const db = readDb();
+  const user = db.users.find((u) => u.uid === uid);
+  if (!user || user.role !== 'user') return null;
+  user.password = password;
+  writeDb(db);
+  const { password: _pw, ...safe } = user;
+  return safe;
+}
+
 export function listDemoColumns() {
   const db = readDb();
   return [...db.columns].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));

@@ -8,7 +8,8 @@ import {
   Pencil,
   Trash2,
   X,
-  RotateCcw
+  RotateCcw,
+  KeyRound
 } from 'lucide-react';
 import { getTranslator } from '../constants/i18n.js';
 
@@ -20,6 +21,7 @@ export default function UserManagementPanel({
   currentUserId,
   onCreateUser,
   onToggleRole,
+  onResetUserPassword,
   loading,
   columns = [],
   onCreateColumn,
@@ -37,6 +39,11 @@ export default function UserManagementPanel({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [passwordTarget, setPasswordTarget] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSubmitting, setPasswordSubmitting] = useState(false);
 
   // Column builder state
   const [editingColId, setEditingColId] = useState(null);
@@ -107,6 +114,39 @@ export default function UserManagementPanel({
       setError(err.message || t('errCreateUser'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const closePasswordDialog = () => {
+    if (passwordSubmitting) return;
+    setPasswordTarget(null);
+    setNewPassword('');
+    setConfirmNewPassword('');
+    setPasswordError('');
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    setPasswordError('');
+    if (newPassword.length < 6) {
+      setPasswordError(t('errPassLength'));
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError(t('errPasswordMismatch'));
+      return;
+    }
+
+    setPasswordSubmitting(true);
+    try {
+      await onResetUserPassword(passwordTarget.uid, newPassword);
+      setPasswordTarget(null);
+      setNewPassword('');
+      setConfirmNewPassword('');
+    } catch (err) {
+      setPasswordError(err.message || t('errPasswordUpdate'));
+    } finally {
+      setPasswordSubmitting(false);
     }
   };
 
@@ -470,7 +510,7 @@ export default function UserManagementPanel({
           <p style={{ color: 'var(--text-muted)' }}>{t('loadingUsers')}</p>
         ) : (
           <div className="table-wrap">
-            <table className="data-table" style={{ minWidth: 640 }}>
+            <table className="data-table" style={{ minWidth: 820 }}>
               <thead>
                 <tr>
                   <th>{t('userColName')}</th>
@@ -478,6 +518,7 @@ export default function UserManagementPanel({
                   <th>{t('userColRole')}</th>
                   <th>{t('userColPerms')}</th>
                   <th>{t('userColChangeRole')}</th>
+                  <th>{t('userColPassword')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -512,6 +553,21 @@ export default function UserManagementPanel({
                               : t('makeAdminBtn')}
                         </button>
                       </td>
+                      <td>
+                        {!isAdmin && (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              setPasswordTarget(u);
+                              setPasswordError('');
+                            }}
+                          >
+                            <KeyRound size={14} />
+                            {t('changePasswordBtn')}
+                          </button>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -520,6 +576,70 @@ export default function UserManagementPanel({
           </div>
         )}
       </div>
+
+      {passwordTarget && (
+        <div className="modal-backdrop" onMouseDown={closePasswordDialog}>
+          <div
+            className="modal-card"
+            style={{ maxWidth: 460 }}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="reset-user-password-title"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            <div className="modal-header">
+              <h3 className="modal-title" id="reset-user-password-title">
+                {t('resetPasswordHeading')}
+              </h3>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={closePasswordDialog} aria-label={t('closeBtn')}>
+                <X size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleResetPassword}>
+              <div className="modal-body">
+                <p style={{ marginTop: 0, color: 'var(--text-muted)' }}>
+                  {t('resetPasswordFor')} {passwordTarget.name || passwordTarget.email}.
+                  {' '}{t('resetPasswordSessionNote')}
+                </p>
+                <label className="field-label" htmlFor="new-user-password">{t('newPasswordLabel')}</label>
+                <input
+                  id="new-user-password"
+                  type="password"
+                  className="input"
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
+                <label className="field-label" htmlFor="confirm-user-password" style={{ marginTop: 12 }}>
+                  {t('confirmPasswordLabel')}
+                </label>
+                <input
+                  id="confirm-user-password"
+                  type="password"
+                  className="input"
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  required
+                />
+                {passwordError && <div className="alert alert-error" style={{ marginTop: 12 }}>{passwordError}</div>}
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={closePasswordDialog} disabled={passwordSubmitting}>
+                  {t('cancelBtn')}
+                </button>
+                <button type="submit" className="btn btn-primary" disabled={passwordSubmitting}>
+                  <KeyRound size={15} />
+                  {passwordSubmitting ? t('savingPasswordBtn') : t('savePasswordBtn')}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -4,7 +4,8 @@ import { getAuth, getDb } from '../config/firebaseAdmin.js';
 import {
   listDemoUsers,
   createDemoUser,
-  updateDemoUserRole
+  updateDemoUserRole,
+  updateDemoUserPassword
 } from '../services/demoStore.js';
 
 const router = Router();
@@ -94,6 +95,44 @@ router.post('/', async (req, res) => {
     return res.status(500).json({
       error: err.message || 'નવો યુઝર બનાવવામાં ભૂલ આવી.'
     });
+  }
+});
+
+router.patch('/:uid/password', async (req, res) => {
+  try {
+    const { uid } = req.params;
+    const password = req.body?.password;
+
+    if (typeof password !== 'string' || password.length < 6) {
+      return res.status(400).json({ error: 'Password must be at least 6 characters.' });
+    }
+
+    if (req.authMode === 'demo') {
+      const updated = updateDemoUserPassword(uid, password);
+      if (!updated) {
+        return res.status(404).json({ error: 'Normal user not found.' });
+      }
+      return res.json({ user: updated });
+    }
+
+    const db = getDb();
+    const userRef = db.collection('users').doc(uid);
+    const userSnap = await userRef.get();
+    if (!userSnap.exists) {
+      return res.status(404).json({ error: 'Normal user not found.' });
+    }
+    if (userSnap.data().role !== 'user') {
+      return res.status(403).json({ error: 'Passwords can only be reset for normal users.' });
+    }
+
+    const auth = getAuth();
+    await auth.updateUser(uid, { password });
+    await auth.revokeRefreshTokens(uid);
+
+    return res.json({ user: { uid, email: userSnap.data().email } });
+  } catch (err) {
+    console.error('Error resetting user password:', err);
+    return res.status(500).json({ error: 'Failed to reset user password.' });
   }
 });
 
