@@ -32,6 +32,7 @@ export const api = {
       body: { email, password }
     }),
   getMe: (token) => request('/api/auth/me', { token }),
+  listPublicHome: () => request('/api/members/public'),
   listMembers: (token) => request('/api/members', { token }),
   createMember: (token, member) =>
     request('/api/members', { method: 'POST', token, body: member }),

@@ -19,14 +19,15 @@ service cloud.firestore {
     }
 
     match /members/{memberId} {
-      // Both Admin and Normal User can read and update records
-      allow read, update: if isSignedIn();
-      // Only Admin can create or delete records
+      // Directory records are public to view; only signed-in users can update.
+      allow read: if true;
+      allow update: if isSignedIn();
+      // Only Admin can create or delete records.
       allow create, delete: if isAdmin();
     }
 
     match /columns/{colId} {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow write: if isAdmin();
     }
 

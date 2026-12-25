@@ -86,6 +86,7 @@ export default function App() {
   const [authLoading, setAuthLoading] = useState(true);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [loginPageOpen, setLoginPageOpen] = useState(false);
 
   const [activeTab, setActiveTab] = useState('members');
   const [members, setMembers] = useState([]);
@@ -253,6 +254,23 @@ export default function App() {
     [showNotice, t]
   );
 
+  const fetchPublicHome = useCallback(async () => {
+    setMembersLoading(true);
+    try {
+      const res = await api.listPublicHome();
+      setMembers(res.members || []);
+      setColumns(res.columns || []);
+    } catch (err) {
+      showNotice('error', err.message || t('errFetchMembers'));
+    } finally {
+      setMembersLoading(false);
+    }
+  }, [showNotice, t]);
+
+  useEffect(() => {
+    if (!health.loading && !authLoading && !user) fetchPublicHome();
+  }, [health.loading, authLoading, user, fetchPublicHome]);
+
   useEffect(() => {
     if (token && user) {
       fetchMembers(token);
@@ -281,6 +299,7 @@ export default function App() {
         sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(session));
         setToken(session.token);
         setUser(session.user);
+        setLoginPageOpen(false);
       } else {
         const fbAuth = getFirebaseClientAuth();
         if (!fbAuth) {
@@ -291,6 +310,7 @@ export default function App() {
         const me = await api.getMe(idToken);
         setToken(idToken);
         setUser(me.user);
+        setLoginPageOpen(false);
       }
     } catch (err) {
       setLoginError(translateFirebaseError(err, t));
@@ -530,7 +550,7 @@ export default function App() {
     );
   }
 
-  if (!user) {
+  if (!user && loginPageOpen) {
     return (
       <LoginForm
         lang={lang}
@@ -540,6 +560,7 @@ export default function App() {
         firebaseReady={isClientFirebaseConfigured}
         loading={loginLoading}
         error={loginError}
+        onCancel={() => setLoginPageOpen(false)}
       />
     );
   }
@@ -565,22 +586,34 @@ export default function App() {
           <div className="topbar-actions">
             <LanguageToggle lang={lang} onChange={handleLangChange} />
 
-            <div className="user-pill">
-              <span>{user.name || user.email}</span>
-              <span className={`badge ${isAdmin ? 'badge-admin' : 'badge-user'}`}>
-                {isAdmin ? <ShieldCheck size={13} /> : <UserIcon size={13} />}
-                {isAdmin ? t('roleAdmin') : t('roleUser')}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleLogout}
-            >
-              <LogOut size={15} />
-              {t('logout')}
-            </button>
+            {user ? (
+              <>
+                <div className="user-pill">
+                  <span>{user.name || user.email}</span>
+                  <span className={`badge ${isAdmin ? 'badge-admin' : 'badge-user'}`}>
+                    {isAdmin ? <ShieldCheck size={13} /> : <UserIcon size={13} />}
+                    {isAdmin ? t('roleAdmin') : t('roleUser')}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={handleLogout}
+                >
+                  <LogOut size={15} />
+                  {t('logout')}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setLoginPageOpen(true)}
+              >
+                <UserIcon size={15} />
+                {t('loginBtn')}
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -672,7 +705,9 @@ export default function App() {
                       color: 'var(--text-muted)'
                     }}
                   >
-                    {isAdmin ? t('adminPermHint') : t('userPermHint')}
+                    {user
+                      ? isAdmin ? t('adminPermHint') : t('userPermHint')
+                      : t('publicPermHint')}
                   </p>
                 </div>
 
@@ -680,7 +715,7 @@ export default function App() {
                   <button
                     type="button"
                     className="btn btn-secondary btn-sm"
-                    onClick={() => fetchMembers(token)}
+                    onClick={() => (user ? fetchMembers(token) : fetchPublicHome())}
                     disabled={membersLoading}
                   >
                     <RefreshCw size={15} />
@@ -704,7 +739,7 @@ export default function App() {
                     <Download size={15} />
                     {t('exportExcel')}
                   </button>
-                  <button
+                  {user && <button
                     type="button"
                     className="btn btn-primary btn-sm"
                     onClick={() => {
@@ -714,7 +749,7 @@ export default function App() {
                   >
                     <Plus size={16} />
                     {t('addMemberBtn')}
-                  </button>
+                  </button>}
                 </div>
               </div>
 
@@ -805,6 +840,7 @@ export default function App() {
                 lang={lang}
                 members={filteredMembers}
                 columns={columns}
+                canEdit={Boolean(user)}
                 isAdmin={isAdmin}
                 loading={membersLoading}
                 onEdit={(member) => {

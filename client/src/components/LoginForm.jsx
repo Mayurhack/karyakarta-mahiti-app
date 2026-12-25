@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LogIn, Eye, EyeOff, ShieldCheck, User } from 'lucide-react';
+import { LogIn, Eye, EyeOff, ShieldCheck, User, Home } from 'lucide-react';
 import { getTranslator } from '../constants/i18n.js';
 import LanguageToggle from './LanguageToggle.jsx';
 
@@ -10,7 +10,8 @@ export default function LoginForm({
   demoMode,
   firebaseReady,
   loading,
-  error
+  error,
+  onCancel
 }) {
   const t = getTranslator(lang);
   const [email, setEmail] = useState('');
@@ -40,6 +41,12 @@ export default function LoginForm({
           </div>
           <div className="topbar-actions">
             <LanguageToggle lang={lang} onChange={onLangChange} />
+            {onCancel && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={onCancel}>
+                <Home size={15} />
+                {t('homeBtn')}
+              </button>
+            )}
             <button
               type="button"
               className="btn btn-primary btn-sm"

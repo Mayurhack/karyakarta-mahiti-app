@@ -73,6 +73,7 @@ export default function MemberTable({
   members,
   columns = [],
   isAdmin,
+  canEdit = true,
   onEdit,
   onDeleteRequest,
   loading
@@ -107,7 +108,7 @@ export default function MemberTable({
                 {lang === 'en' ? col.labelEn || col.labelGu : col.labelGu}
               </th>
             ))}
-            <th>{t('colActions')}</th>
+            {canEdit && <th>{t('colActions')}</th>}
           </tr>
         </thead>
         <tbody>
@@ -119,7 +120,7 @@ export default function MemberTable({
                   {renderCellValue(col, m, lang)}
                 </td>
               ))}
-              <td>
+              {canEdit && <td>
                 <div className="row-actions">
                   <button
                     type="button"
@@ -142,7 +143,7 @@ export default function MemberTable({
                     </button>
                   )}
                 </div>
-              </td>
+              </td>}
             </tr>
           ))}
         </tbody>

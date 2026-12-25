@@ -1,14 +1,16 @@
 import { Router } from 'express';
-import { authenticate, requireAdmin } from '../middleware/auth.js';
+import { authenticate, requireAdmin, isDemoModeEnabled } from '../middleware/auth.js';
 import { getDb } from '../config/firebaseAdmin.js';
 import { validateAndNormalizeMember } from '../utils/validateMember.js';
 import {
   listDemoMembers,
   createDemoMember,
   updateDemoMember,
-  deleteDemoMember
+  deleteDemoMember,
+  listDemoColumns
 } from '../services/demoStore.js';
 import { getActiveColumns } from './columnRoutes.js';
+import { DEFAULT_COLUMNS } from '../constants/memberOptions.js';
 
 const router = Router();
 const COLLECTION = 'members';
@@ -45,6 +47,29 @@ function duplicatePhoneResponse(res) {
 async function getCustomColumns(req) {
   return getActiveColumns(req);
 }
+
+// Public home page data. All mutations remain behind authenticate below.
+router.get('/public', async (_req, res) => {
+  try {
+    if (isDemoModeEnabled()) {
+      return res.json({ members: listDemoMembers(), columns: listDemoColumns() });
+    }
+
+    const db = getDb();
+    const [memberSnapshot, columnSnapshot] = await Promise.all([
+      db.collection(COLLECTION).orderBy('updatedAt', 'desc').get(),
+      db.collection('columns').orderBy('order', 'asc').get()
+    ]);
+    const members = memberSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const columns = columnSnapshot.empty
+      ? DEFAULT_COLUMNS
+      : columnSnapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    return res.json({ members, columns });
+  } catch (err) {
+    console.error('Error listing public members:', err);
+    return res.status(500).json({ error: 'Unable to load the public directory.' });
+  }
+});
 
 router.use(authenticate);
 
