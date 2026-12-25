@@ -488,7 +488,7 @@ textarea {
   flex-direction: column;
   align-items: center;
   padding: 20px;
-  background: #000 url('/a-b.jpg') center / contain no-repeat fixed;
+  background: radial-gradient(circle at top right, #fee2e2 0%, var(--bg) 52%);
 }
 
 .login-page > .topbar {
