@@ -29,11 +29,30 @@ export default function LoginForm({
 
   return (
     <div className="login-page">
-      <div className="login-card">
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-          <LanguageToggle lang={lang} onChange={onLangChange} />
+      <header className="topbar">
+        <div className="topbar-inner">
+          <div className="brand">
+            <div className="brand-mark">ॐ</div>
+            <div>
+              <h1 className="brand-title">स्वयंसेवक</h1>
+              <p className="brand-subtitle">अकोटा भाग</p>
+            </div>
+          </div>
+          <div className="topbar-actions">
+            <LanguageToggle lang={lang} onChange={onLangChange} />
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => document.getElementById('login-email')?.focus()}
+            >
+              <LogIn size={15} />
+              {t('loginBtn')}
+            </button>
+          </div>
         </div>
+      </header>
 
+      <div className="login-card" id="login-form">
         <div className="login-header">
           <div className="login-logo">{lang === 'en' ? 'K' : 'કા'}</div>
           <h1 style={{ margin: '0 0 6px', fontSize: '1.4rem' }}>
